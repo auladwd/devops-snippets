@@ -6,7 +6,7 @@ name: 🚀 Deploy to cPanel
 on:
   push:
     branches: [main]
-  workflow_dispatch:  # ম্যানুয়াল trigger-এর জন্য
+  workflow_dispatch: # ম্যানুয়াল trigger-এর জন্য
 
 jobs:
   deploy:
@@ -34,54 +34,70 @@ jobs:
         run: npm run build
         env:
           # Firebase (Public)
-          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ secrets.NEXT_PUBLIC_FIREBASE_API_KEY }}
-          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ secrets.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
-          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
-          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ secrets.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
-          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
-          NEXT_PUBLIC_FIREBASE_APP_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_APP_ID }}
+          NEXT_PUBLIC_FIREBASE_API_KEY:
+            ${{ secrets.NEXT_PUBLIC_FIREBASE_API_KEY }}
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN:
+            ${{ secrets.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID:
+            ${{ secrets.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
+          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET:
+            ${{ secrets.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID:
+            ${{ secrets.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+          NEXT_PUBLIC_FIREBASE_APP_ID:
+            ${{ secrets.NEXT_PUBLIC_FIREBASE_APP_ID }}
           # Firebase Admin (Server)
           FIREBASE_ADMIN_PROJECT_ID: ${{ secrets.FIREBASE_ADMIN_PROJECT_ID }}
-          FIREBASE_ADMIN_CLIENT_EMAIL: ${{ secrets.FIREBASE_ADMIN_CLIENT_EMAIL }}
+          FIREBASE_ADMIN_CLIENT_EMAIL:
+            ${{ secrets.FIREBASE_ADMIN_CLIENT_EMAIL }}
           FIREBASE_ADMIN_PRIVATE_KEY: ${{ secrets.FIREBASE_ADMIN_PRIVATE_KEY }}
           # MongoDB
           MONGODB_URI: ${{ secrets.MONGODB_URI }}
           # App URL
           NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}
 
-      # ── Step 5: .env ফাইল তৈরি (server-side env) ──
+      # ── Step 5: Standalone build প্রস্তুত করো ──
+      # .next/standalone-এ static ও public ফোল্ডার কপি করতে হয়
+      - name: 📁 Prepare Standalone Build
+        run: |
+          cp -r .next/static .next/standalone/.next/static
+          cp -r public .next/standalone/public 2>/dev/null || true
+
+      # ── Step 6: .env ফাইল তৈরি (server-side env) ──
       - name: 📝 Create .env for Production Server
         run: |
-          cat > .env.production << EOF
+          cat > .next/standalone/.env << EOF
           MONGODB_URI=${{ secrets.MONGODB_URI }}
           FIREBASE_ADMIN_PROJECT_ID=${{ secrets.FIREBASE_ADMIN_PROJECT_ID }}
           FIREBASE_ADMIN_CLIENT_EMAIL=${{ secrets.FIREBASE_ADMIN_CLIENT_EMAIL }}
           FIREBASE_ADMIN_PRIVATE_KEY="${{ secrets.FIREBASE_ADMIN_PRIVATE_KEY }}"
           NEXT_PUBLIC_APP_URL=${{ secrets.NEXT_PUBLIC_APP_URL }}
+          NEXT_PUBLIC_FIREBASE_API_KEY=${{ secrets.NEXT_PUBLIC_FIREBASE_API_KEY }}
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=${{ secrets.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID=${{ secrets.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
+          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=${{ secrets.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=${{ secrets.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+          NEXT_PUBLIC_FIREBASE_APP_ID=${{ secrets.NEXT_PUBLIC_FIREBASE_APP_ID }}
           EOF
 
-      # ── Step 6: FTP দিয়ে Deploy ──
+      # ── Step 7: FTP দিয়ে Standalone build Deploy ──
       - name: 📤 Deploy via FTP to cPanel
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          local-dir: ./
-          server-dir: /home/${{ secrets.CPANEL_USERNAME }}/devops.${{ secrets.DOMAIN }}/
+          local-dir: .next/standalone/
+          server-dir:
+            /home/${{ secrets.CPANEL_USERNAME }}/devops.${{ secrets.DOMAIN }}/
           exclude: |
             **/.git*
             **/.git*/**
-            **/node_modules/**
-            **/.env.local
             **/npm-debug.log*
             **/.DS_Store
-            **/README.md
 
-      # ── Step 7: cPanel-এ npm install ও restart ──
-      # cPanel SSH Terminal বা cPanel API দিয়ে করতে হবে
-      # নিচে SSH method দেওয়া হলো (যদি SSH access থাকে)
-      - name: 🔄 Install Dependencies on Server & Restart App
+      # ── Step 8: SSH দিয়ে Server Restart ──
+      - name: 🔄 Restart Node.js App on cPanel
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SSH_HOST }}
@@ -90,14 +106,13 @@ jobs:
           port: ${{ secrets.SSH_PORT || 22 }}
           script: |
             cd ~/devops.${{ secrets.DOMAIN }}
-            npm install --production
-            # cPanel Node.js App restart
-            # যদি passenger ব্যবহার করে:
+            npm install --production --ignore-scripts
+            # cPanel Passenger restart
+            mkdir -p tmp
             touch tmp/restart.txt
-            # অথবা pm2 থাকলে:
-            # pm2 restart devops-snippets || pm2 start npm --name "devops-snippets" -- start
+            echo "✅ App restarted successfully"
 
-      # ── Step 8: Success notification ──
+      # ── Step 9: Success notification ──
       - name: ✅ Deployment Successful
         if: success()
         run: |
