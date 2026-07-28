@@ -9,6 +9,9 @@ export const metadata = {
   description:
     'Store and organize your DevOps code, commands, and configurations in one place.',
   keywords: 'DevOps, Docker, Kubernetes, Linux, CI/CD, commands, snippets',
+  icons: {
+    icon: { url: '/icon.svg', type: 'image/svg+xml' },
+  },
 };
 
 export const viewport = {

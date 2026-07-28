@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <!-- Background -->
+  <rect width="180" height="180" rx="40" fill="#0d1117"/>
+
+  <!-- Terminal window -->
+  <rect x="18" y="22" width="144" height="100" rx="14" fill="#161b22"/>
+  <rect x="18" y="22" width="144" height="100" rx="14" stroke="#30363d" stroke-width="3" fill="none"/>
+
+  <!-- Title bar -->
+  <line x1="18" y1="52" x2="162" y2="52" stroke="#30363d" stroke-width="2"/>
+
+  <!-- Traffic lights -->
+  <circle cx="38" cy="37" r="8" fill="#ff5f57"/>
+  <circle cx="62" cy="37" r="8" fill="#febc2e"/>
+  <circle cx="86" cy="37" r="8" fill="#28c840"/>
+
+  <!-- Prompt chevron -->
+  <path d="M32 76 L52 88 L32 100"
+        stroke="#58a6ff" stroke-width="9"
+        stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+  <!-- Cursor -->
+  <rect x="60" y="71" width="26" height="30" rx="4" fill="#58a6ff"/>
+
+  <!-- Code lines -->
+  <rect x="18" y="134" width="90" height="10" rx="5" fill="#21262d"/>
+  <rect x="18" y="152" width="62" height="10" rx="5" fill="#21262d"/>
+
+  <!-- Green check badge -->
+  <circle cx="142" cy="146" r="26" fill="#1a3a24"/>
+  <circle cx="142" cy="146" r="26" stroke="#3fb950" stroke-width="5"/>
+  <path d="M130 146 L139 156 L156 136"
+        stroke="#3fb950" stroke-width="8"
+        stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
