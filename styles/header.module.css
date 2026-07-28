@@ -1,0 +1,290 @@
+/* styles/header.module.css */
+
+.header {
+  position: sticky;
+  top: 0;
+  height: var(--header-height);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px;
+  z-index: 50;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* ── Hamburger — hidden on desktop, shown on mobile ── */
+.hamburger {
+  display: none;
+  flex-shrink: 0;
+}
+
+/* ── Search bar (desktop) ── */
+.searchWrapper {
+  flex: 1;
+  max-width: 460px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 11px;
+  color: var(--text-muted);
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 8px 34px 8px 32px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-family: 'Inter', sans-serif;
+  outline: none;
+  transition: var(--transition);
+}
+
+.searchInput:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+  background: var(--bg-secondary);
+}
+
+.searchInput::placeholder {
+  color: var(--text-disabled);
+}
+
+.clearBtn {
+  position: absolute;
+  right: 8px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 4px;
+  transition: var(--transition);
+}
+.clearBtn:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+/* ── Right actions group ── */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* Search icon button — mobile only, hidden on desktop */
+.searchToggle {
+  display: none;
+}
+
+/* ── Icon buttons ── */
+.iconBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+
+.iconBtn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--accent);
+}
+
+.themeBtn:hover {
+  color: var(--accent-yellow);
+  border-color: var(--accent-yellow);
+  background: rgba(227, 179, 65, 0.1);
+}
+
+.logoutBtn:hover {
+  color: var(--accent-red);
+  border-color: var(--accent-red);
+  background: rgba(255, 123, 114, 0.1);
+}
+
+/* ── Add Snippet button ── */
+.addBtn {
+  /* extends global .btn .btn-primary */
+  white-space: nowrap;
+}
+
+.btnLabel {
+  /* text label — hidden on small screens */
+}
+
+/* ── User section ── */
+.userMenu {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  object-fit: cover;
+  transition: var(--transition);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.avatar:hover {
+  border-color: var(--accent);
+}
+
+.avatarFallback {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--accent);
+  flex-shrink: 0;
+  cursor: default;
+}
+
+/* ── Mobile search bar (dropdown below header) ── */
+.mobileSearch {
+  display: none; /* shown via JS — rendered only on mobile */
+  position: sticky;
+  top: var(--header-height);
+  z-index: 49;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 14px;
+  align-items: center;
+  gap: 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.mobileSearchIcon {
+  position: absolute;
+  left: 26px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.mobileSearchInput {
+  width: 100%;
+  padding: 9px 36px 9px 34px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-family: 'Inter', sans-serif;
+  outline: none;
+  transition: var(--transition);
+}
+
+.mobileSearchInput:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+
+.mobileSearchInput::placeholder {
+  color: var(--text-disabled);
+}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE — Tablet (≤ 768px)
+═══════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .header {
+    padding: 0 14px;
+    gap: 8px;
+  }
+
+  /* Show hamburger */
+  .hamburger {
+    display: flex;
+  }
+
+  /* Hide desktop search bar */
+  .searchWrapper {
+    display: none;
+  }
+
+  /* Show search icon toggle */
+  .searchToggle {
+    display: flex;
+  }
+
+  /* Show mobile search dropdown when rendered */
+  .mobileSearch {
+    display: flex;
+  }
+}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE — Small mobile (≤ 480px)
+═══════════════════════════════════════════ */
+@media (max-width: 480px) {
+  .header {
+    padding: 0 10px;
+    gap: 6px;
+  }
+
+  /* Shrink icon buttons slightly */
+  .iconBtn {
+    width: 34px;
+    height: 34px;
+  }
+
+  /* Hide text label in Add button, keep icon */
+  .btnLabel {
+    display: none;
+  }
+
+  /* Shrink add button to icon-only square */
+  .addBtn {
+    padding: 0;
+    width: 34px;
+    height: 34px;
+    justify-content: center;
+  }
+
+  /* Smaller avatar */
+  .avatar,
+  .avatarFallback {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+  }
+
+  /* Tighter user menu */
+  .userMenu {
+    gap: 4px;
+  }
+}
